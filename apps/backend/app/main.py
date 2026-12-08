@@ -1,5 +1,5 @@
 """
-This is the main entry point for the PatchPilot backend application. 
+This is the main entry point for the PatchPilot backend application.
 It defines the FastAPI app and its routes
 """
 
