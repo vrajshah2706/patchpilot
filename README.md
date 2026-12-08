@@ -9,3 +9,8 @@
 - To run backend
 1. go into backend/app
 2. **run** -  uvicorn app.main:app --reload
+
+- to run test
+**Note** pyproject.toml is mainly for test to ignore warnings 
+1. go into apps/backend
+2. **run** -  python -m pytest
