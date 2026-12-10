@@ -14,3 +14,7 @@
 **Note** pyproject.toml is mainly for test to ignore warnings 
 1. go into apps/backend
 2. **run** -  python -m pytest
+
+- to create alembic database migration 
+1. go into apps/backend
+2. **run** - alembic revision --autogenerate -m "{name of migration}" 
