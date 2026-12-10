@@ -1,3 +1,9 @@
+"""
+GitHub repository database model 
+- Defines the Repository entity
+- linking tracked GitHub repositories and
+  GitHub App installations to their owning User account.
+"""
 import uuid
 from typing import TYPE_CHECKING
 
@@ -18,7 +24,7 @@ class Repository(Base, UUIDPrimaryKeyMixin, CreatedAtMixin):
     )
     github_repo_id: Mapped[int] = mapped_column(BigInteger, unique=True)
     full_name: Mapped[str]
-    #FIX ME: Filled in once the Github app is installed
+    # FIXME: Filled in once the Github app is installed
     installation_id: Mapped[int | None] = mapped_column(BigInteger)
 
     # Relationships

@@ -1,3 +1,8 @@
+"""
+User account database model
+- Stores GitHub user profiles 
+- Manages ownership relationships to connected repositories 
+"""
 from typing import TYPE_CHECKING
 
 from sqlalchemy import BigInteger

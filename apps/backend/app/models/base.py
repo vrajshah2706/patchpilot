@@ -1,4 +1,10 @@
-import uuid 
+"""
+Declarative base class and reusable ORM mixins.
+- global SQLAlchemy metadata naming conventions for Alembic,
+- enforces timezone-aware datetime mapping, and provides common mixins
+  for UUID primary keys and creation timestamps
+"""
+import uuid
 from datetime import datetime
 
 from sqlalchemy import DateTime, MetaData, func
