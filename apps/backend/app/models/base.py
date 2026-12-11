@@ -27,7 +27,7 @@ class Base(DeclarativeBase):
     # Every 'Mapped[datetime]' becomes timestamptz (timezone-aware) automatically.
     type_annotation_map = {datetime: DateTime(timezone=True)}
     
-#Mixin 
+# Mixin - Class provides coloumns
 class UUIDPrimaryKeyMixin: 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
 
