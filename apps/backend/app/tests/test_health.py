@@ -9,7 +9,7 @@ from app.main import app
 
 
 # wrapping test client in a fixture so that it can be used in multiple tests
-# and in setup and teardown logic. 
+# and in setup and teardown logic.
 @pytest.fixture
 def client() -> Iterator[TestClient]:
     with TestClient(app) as test_client:

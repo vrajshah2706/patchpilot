@@ -1,9 +1,10 @@
 """
-GitHub repository database model 
+GitHub repository database model
 - Defines the Repository entity
 - linking tracked GitHub repositories and
   GitHub App installations to their owning User account.
 """
+
 import uuid
 from typing import TYPE_CHECKING
 
@@ -16,7 +17,8 @@ if TYPE_CHECKING:
     from app.models.pull_request import PullRequest
     from app.models.user import User
 
-class Repository(Base, UUIDPrimaryKeyMixin, CreatedAtMixin): 
+
+class Repository(Base, UUIDPrimaryKeyMixin, CreatedAtMixin):
     __tablename__ = "repositories"
 
     # Foreign key
@@ -32,7 +34,7 @@ class Repository(Base, UUIDPrimaryKeyMixin, CreatedAtMixin):
     # - A Repository belongs to a User
     # - A Repository can have many Pull Requests
     user: Mapped["User"] = relationship(
-        back_populates="repositories" , # to keep in sync 
+        back_populates="repositories",  # to keep in sync
     )
     pull_requests: Mapped[list["PullRequest"]] = relationship(
         back_populates="repository",

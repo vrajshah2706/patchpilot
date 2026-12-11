@@ -1,6 +1,7 @@
 """
 Review Database Model
 """
+
 import uuid
 from datetime import datetime
 from decimal import Decimal
@@ -17,6 +18,7 @@ if TYPE_CHECKING:
     from app.models.finding import Finding
     from app.models.pull_request import PullRequest
 
+
 class Review(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     __tablename__ = "reviews"
 
@@ -27,37 +29,32 @@ class Review(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     status: Mapped[ReviewStatus] = mapped_column(
         str_enum(ReviewStatus, "review_status"), default=ReviewStatus.QUEUED
     )
-    risk_score: Mapped[float | None] 
+    risk_score: Mapped[float | None]
     started_at: Mapped[datetime | None]
     completed_at: Mapped[datetime | None]
 
-    # For the cost metric in the benchmark  
-    prompt_tokens: Mapped[int | None] 
+    # For the cost metric in the benchmark
+    prompt_tokens: Mapped[int | None]
     completion_tokens: Mapped[int | None]
     cost_usd: Mapped[Decimal | None] = mapped_column(Numeric(10, 6))
 
-    # Unique Constraint - Combination of pull_requests_id and commit_sha cannot repeat 
+    # Unique Constraint - Combination of pull_requests_id and commit_sha cannot repeat
     __table_args__ = (
         UniqueConstraint(
-            "pull_requests_id", "commit_sha", name="uq_reviews_pull_request_id_commit_sha"
+            "pull_requests_id",
+            "commit_sha",
+            name="uq_reviews_pull_request_id_commit_sha",
         ),
     )
 
-    # Relationship 
+    # Relationship
     # - A Pull Request might receive a review
     # - A Review can contain many findings
     # - A Review can run many analysis jobs
     pull_request: Mapped["PullRequest"] = relationship(back_populates="reviews")
     findings: Mapped[list["Finding"]] = relationship(
-        back_populates="review", cascade="all, delete-orphan", passive_deletes=True 
+        back_populates="review", cascade="all, delete-orphan", passive_deletes=True
     )
     analysis_jobs: Mapped[list["AnalysisJob"]] = relationship(
         back_populates="review", cascade="all, delete-orphan", passive_deletes=True
     )
-
-
-
-
-
-
-

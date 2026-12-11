@@ -14,7 +14,16 @@ from app.models.review import Review
 from app.models.user import User
 
 __all__ = [
-    "AnalysisJob", "Base", "Finding", "FindingCategory", "FindingSeverity",
-    "FindingSource", "JobStatus", "PullRequest", "Repository", "Review",
-    "ReviewStatus", "User",
+    "AnalysisJob",
+    "Base",
+    "Finding",
+    "FindingCategory",
+    "FindingSeverity",
+    "FindingSource",
+    "JobStatus",
+    "PullRequest",
+    "Repository",
+    "Review",
+    "ReviewStatus",
+    "User",
 ]

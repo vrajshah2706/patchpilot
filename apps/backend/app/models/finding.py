@@ -1,6 +1,7 @@
 """
 Finding Database Model
 """
+
 import uuid
 from typing import TYPE_CHECKING
 
@@ -13,10 +14,11 @@ from app.models.enums import FindingCategory, FindingSeverity, FindingSource, st
 if TYPE_CHECKING:
     from app.models.review import Review
 
-class Finding(UUIDPrimaryKeyMixin, Base): 
+
+class Finding(UUIDPrimaryKeyMixin, Base):
     __tablename__ = "findings"
 
-    # Foreign Key 
+    # Foreign Key
     review_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("reviews.id", ondelete="CASCADE")
     )
@@ -27,8 +29,8 @@ class Finding(UUIDPrimaryKeyMixin, Base):
     severity: Mapped[FindingSeverity] = mapped_column(
         str_enum(FindingSeverity, "finding_severity")
     )
-    confidence: Mapped[float] 
-    file_path:  Mapped[str]
+    confidence: Mapped[float]
+    file_path: Mapped[str]
     line_number: Mapped[int]
     title: Mapped[str]
     explanation: Mapped[str] = mapped_column(Text)
@@ -41,18 +43,12 @@ class Finding(UUIDPrimaryKeyMixin, Base):
     evidence: Mapped[str] = mapped_column(Text)
 
     __table_args__ = (
-        # Check constraint - Confidence must be between 0-1 
-        CheckConstraint("confidence >= 0 AND confidence <= 1", name="confidence_range"),   
+        # Check constraint - Confidence must be between 0-1
+        CheckConstraint("confidence >= 0 AND confidence <= 1", name="confidence_range"),
         # Serves "findings for this review" AND "...sorted/filtered by severity".
         Index("ix_findings_review_id_severity", "review_id", "severity"),
     )
 
-    # Relationship 
+    # Relationship
     # - A Finding belongs to a Review
     review: Mapped["Review"] = relationship(back_populates="findings")
-
-
-
-
-
-
