@@ -1,3 +1,7 @@
+Tech Stack 
+- Frontend - React, Typescript, Tailwind 
+- Backend  - Python, FastAPI, PostGres, Redis, SQLAlchemy (ORM), Alembic (Database Migration)
+
 - To start Docker 
 
 1. go into infra/docker 
