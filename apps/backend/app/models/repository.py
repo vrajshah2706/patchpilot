@@ -13,6 +13,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.models.base import Base, CreatedAtMixin, UUIDPrimaryKeyMixin
 
 if TYPE_CHECKING:
+    from app.models.pull_request import PullRequest
     from app.models.user import User
 
 class Repository(Base, UUIDPrimaryKeyMixin, CreatedAtMixin): 
@@ -28,7 +29,13 @@ class Repository(Base, UUIDPrimaryKeyMixin, CreatedAtMixin):
     installation_id: Mapped[int | None] = mapped_column(BigInteger)
 
     # Relationships
-    # - A Repository can have one user
+    # - A Repository belongs to a User
+    # - A Repository can have many Pull Requests
     user: Mapped["User"] = relationship(
         back_populates="repositories" , # to keep in sync 
+    )
+    pull_requests: Mapped[list["PullRequest"]] = relationship(
+        back_populates="repository",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
     )
