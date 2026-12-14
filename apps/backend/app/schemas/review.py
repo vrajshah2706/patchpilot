@@ -1,6 +1,7 @@
 """
 Response schema for Review
 """
+
 import uuid
 from datetime import datetime
 
@@ -16,5 +17,4 @@ class ReviewRead(ORMModel):
     risk_score: float | None
     started_at: datetime | None
     completed_at: datetime | None
-    created_at: datetime 
-
+    created_at: datetime

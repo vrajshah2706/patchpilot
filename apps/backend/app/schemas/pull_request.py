@@ -1,6 +1,7 @@
 """
 Response schema for pull request
 """
+
 import uuid
 from typing import Literal
 

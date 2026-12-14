@@ -3,12 +3,12 @@
 - Status transition function
 """
 
-from enum import Enum
+from enum import Enum, StrEnum
 
 from sqlalchemy import Enum as SAEnum
 
 
-class ReviewStatus(str, Enum):
+class ReviewStatus(StrEnum):
     QUEUED = "queued"
     FETCHING = "fetching"
     ANALYZING = "analyzing"
@@ -16,28 +16,28 @@ class ReviewStatus(str, Enum):
     FAILED = "failed"
 
 
-class JobStatus(str, Enum):
+class JobStatus(StrEnum):
     QUEUED = "queued"
     RUNNING = "running"
     SUCCEEDED = "succeeded"
     FAILED = "failed"
 
 
-class FindingCategory(str, Enum):
+class FindingCategory(StrEnum):
     BUG = "bug"
     SECURITY = "security"
     PERFORMANCE = "performance"
     MAINTAINABILITY = "maintainability"
 
 
-class FindingSeverity(str, Enum):
+class FindingSeverity(StrEnum):
     CRITICAL = "critical"
     HIGH = "high"
     MEDIUM = "medium"
     LOW = "low"
 
 
-class FindingSource(str, Enum):
+class FindingSource(StrEnum):
     SEMGREP = "semgrep"
     LLM = "llm"
 

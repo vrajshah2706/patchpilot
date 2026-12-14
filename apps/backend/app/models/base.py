@@ -24,7 +24,7 @@ convention = {
 class Base(DeclarativeBase):
     """Base class for all models."""
 
-    # defining naming convention for constraints and indexes to ensure consistent naming across the database
+    # Define naming conventions for database constraints and indexes.
     metadata = MetaData(naming_convention=convention)
 
     # Every 'Mapped[datetime]' becomes timestamptz (timezone-aware) automatically.

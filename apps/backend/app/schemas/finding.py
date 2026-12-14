@@ -1,6 +1,7 @@
 """
 Response schema for Finding
 """
+
 import uuid
 
 from app.models.enums import FindingCategory, FindingSeverity, FindingSource

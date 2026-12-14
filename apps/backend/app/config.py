@@ -1,6 +1,6 @@
 """
 Configuration module for the PatchPilot backend application.
-- This module defines the Settings class, which encapsulates 
+- This module defines the Settings class, which encapsulates
 the configuration settings for the application.
 """
 
