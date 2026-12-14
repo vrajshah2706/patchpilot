@@ -1,4 +1,4 @@
-COMPOSE = docker compose -f infra/docker/compose.yaml --env-file .env
+COMPOSE = docker compose -f infra/docker/docker-compose.yaml --env-file .env
 
 .PHONY: up down reset migrate run test lint fmt
 
