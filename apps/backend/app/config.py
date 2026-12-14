@@ -1,6 +1,7 @@
 """
 Configuration module for the PatchPilot backend application.
-This module defines the Settings class, which encapsulates the configuration settings for the application.
+- This module defines the Settings class, which encapsulates 
+the configuration settings for the application.
 """
 
 from functools import lru_cache

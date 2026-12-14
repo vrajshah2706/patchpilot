@@ -41,7 +41,7 @@ class PullRequest(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     # Relationship
     # - A Pull Request belongs to a Repository
     # - A Pull Request might receive many reviews
-    Repository: Mapped["Repository"] = relationship(back_populates="pull_requests")
+    repository: Mapped["Repository"] = relationship(back_populates="pull_requests")
     reviews: Mapped[list["Review"]] = relationship(
         back_populates="pull_request",
         cascade="all, delete-orphan",
