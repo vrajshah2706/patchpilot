@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 class Review(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     __tablename__ = "reviews"
 
-    pull_requests_id: Mapped[uuid.UUID] = mapped_column(
+    pull_request_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("pull_requests.id", ondelete="CASCADE")
     )
     commit_sha: Mapped[str]
@@ -41,7 +41,7 @@ class Review(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     # Unique Constraint - Combination of pull_requests_id and commit_sha cannot repeat
     __table_args__ = (
         UniqueConstraint(
-            "pull_requests_id",
+            "pull_request_id",
             "commit_sha",
             name="uq_reviews_pull_request_id_commit_sha",
         ),

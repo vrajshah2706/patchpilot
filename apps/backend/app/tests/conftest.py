@@ -19,6 +19,8 @@ from sqlalchemy.orm import Session
 from alembic import command
 from app.config import get_settings
 
+get_settings.cache_clear()
+
 # apps/backend
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 
