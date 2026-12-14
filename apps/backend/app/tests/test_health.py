@@ -2,6 +2,7 @@ from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import Engine
 from sqlalchemy.exc import OperationalError
 
 from app.db import get_db
@@ -19,7 +20,7 @@ def client() -> Iterator[TestClient]:
 
 
 @pytest.mark.integration
-def test_health_ok(client: TestClient):
+def test_health_ok(client: TestClient, migrated_engine: Engine):
     # Integration Test: needs the real postgres container running
     response = client.get("/health")
 
