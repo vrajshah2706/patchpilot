@@ -19,6 +19,11 @@ jobs:
           POSTGRES_USER: patchpilot
           POSTGRES_PASSWORD: ci_password
           POSTGRES_DB: patchpilot_test
+          GITHUB_APP_ID: "1"
+          GITHUB_CLIENT_ID: "ci-client-id"
+          GITHUB_CLIENT_SECRET: "ci-client-secret"
+          GITHUB_WEBHOOK_SECRET: "ci-webhook-secret"
+          GITHUB_PRIVATE_KEY_PATH: "/tmp/ci-test-key.pem"
         ports:
           - 5432:5432
         options: >-

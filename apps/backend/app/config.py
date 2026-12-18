@@ -7,7 +7,9 @@ the configuration settings for the application.
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import URL
 
 # Path to the root directory of the project
 ROOT_DIR = Path(__file__).resolve().parents[3]
@@ -28,15 +30,27 @@ class Settings(BaseSettings):
 
     redis_url: str = "redis://localhost:6379/0"
 
+    # Github App
+    github_app_id: int
+    github_client_id: str
+    github_client_secret: SecretStr
+    github_webhook_secret: SecretStr
+    github_private_key_path: str
+
     debug: bool = False  # for SQLAlchemy echo logging and other debug settings
 
     # database_url property to construct the database connection URL
+
     @property
     def database_url(self) -> str:
-        return (
-            f"postgresql+psycopg://{self.postgres_user}:{self.postgres_password}"
-            f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
-        )
+        return URL.create(
+            "postgresql+psycopg",
+            username=self.postgres_user,
+            password=self.postgres_password,
+            host=self.postgres_host,
+            port=self.postgres_port,
+            database=self.postgres_db,
+        ).render_as_string(hide_password=False)
 
 
 # lru_cache decorator to cache the settings instance for performance optimisation
