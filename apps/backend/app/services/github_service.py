@@ -72,7 +72,7 @@ class GitHubClient:
 
     def __init__(self, http: httpx.Client, issuer: str, private_key: bytes) -> None:
         # Injectable client makes unit testing with MockTransport easy
-        self._http = http 
+        self._http = http
         self._issuer = issuer
         self._private_key = private_key
         # Cache installation_id -> (token, expiry)
@@ -80,7 +80,7 @@ class GitHubClient:
         # Guard token cache reads/writes across threads
         self._lock = threading.Lock()
 
-    # low level request handling 
+    # low level request handling
     def _request(
         self,
         method: str,
@@ -106,7 +106,7 @@ class GitHubClient:
 
     @staticmethod
     def _raise_for_status(response: httpx.Response) -> None:
-        """Raise domain specific exceptions """
+        """Raise domain specific exceptions"""
         if response.is_success:
             return
 
@@ -124,14 +124,15 @@ class GitHubClient:
 
     # Gets Pages from GitHub
     def _get_paginated(
-        self, 
-        path: str, *,
+        self,
+        path: str,
+        *,
         token: str,
         params: dict[str, Any] | None = None,
         items_key: str | None = None,
         max_pages: int = 10,
     ) -> list[dict[str, Any]]:
-        """Follow GitHub's 'next' pagination link up to 
+        """Follow GitHub's 'next' pagination link up to
         max_pages to collect items (Pages)"""
 
         items: list[dict[str, Any]] = []
@@ -146,7 +147,7 @@ class GitHubClient:
             page_items = data[items_key] if items_key else data
             items.extend(page_items)
 
-            # GitHub includes pagination URLs in the Link header 
+            # GitHub includes pagination URLs in the Link header
             # (parsed into response.links)
             next_url = response.links.get("next", {}).get("url")
             if not next_url:
@@ -159,17 +160,17 @@ class GitHubClient:
 
     def get_installation_token(self, installation_id: int) -> str:
         """Return a valid cached installation token or mint a fresh one."""
-        # Self lock to avoid 2 or more threads from modifying 
+        # Self lock to avoid 2 or more threads from modifying
         # shared data at the same time
         # One request/thread at at time, others are queued/waiting.
         with self._lock:
             cached = self._tokens.get(installation_id)
             if cached is not None:
                 cached_token, expires_at = cached
-                # if within the 60 seconds return, else generate a new one 
+                # if within the 60 seconds return, else generate a new one
                 if expires_at - time.time() > TOKEN_REFRESH_MARGIN_SECONDS:
                     return cached_token
-            
+
             # Generating new JWT
             app_jwt = create_app_jwt(self._issuer, self._private_key)
             response = self._request(
@@ -182,7 +183,10 @@ class GitHubClient:
 
             # Store (token, expiry) as a two element tuple
             self._tokens[installation_id] = (data["token"], expires_at)
-            logger.info("Minted installation token for installation %s", installation_id)
+            logger.info(
+                "Minted installation token for installation %s", installation_id
+            )
+
             return data["token"]
 
     def list_installation_repos(self, installation_id: int) -> list[dict[str, Any]]:

@@ -23,6 +23,5 @@ def main() -> None:
         print(f"#{pr['number']}  {pr['title']}  (head {pr['head']['sha'][:7]})")
 
 
-
 if __name__ == "__main__":
     main()

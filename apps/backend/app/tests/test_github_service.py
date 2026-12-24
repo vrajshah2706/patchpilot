@@ -17,13 +17,13 @@ from app.services.github_service import (
 )
 
 
-#--- Helper functions --
+# --- Helper functions --
 # Generating keys - public & private
 @pytest.fixture(scope="session")
 def rsa_keys() -> tuple[bytes, bytes]:
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     private_pem = key.private_bytes(
-        serialization.Encoding.PEM, 
+        serialization.Encoding.PEM,
         serialization.PrivateFormat.PKCS8,
         serialization.NoEncryption(),
     )
@@ -33,21 +33,25 @@ def rsa_keys() -> tuple[bytes, bytes]:
 
     return private_pem, public_pem
 
+
 def token_response(expires_in_seconds: int = 3600) -> httpx.Response:
     expires_at = datetime.now(UTC) + timedelta(seconds=expires_in_seconds)
     return httpx.Response(
-        201, 
+        201,
         json={
             "token": "ghs_fake",
-            "expires_at": expires_at.strftime("%Y-%m-%dT%H:%M:%SZ")
+            "expires_at": expires_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
         },
     )
+
 
 def build_client(handler, private_pem: bytes) -> GitHubClient:
     http = httpx.Client(transport=httpx.MockTransport(handler), base_url=API_URL)
     return GitHubClient(http=http, issuer="client-id", private_key=private_pem)
 
-#--- Test ----
+
+# --- Test ----
+
 
 # JWT
 def test_app_jwt_has_expected_payloads(rsa_keys):
@@ -55,13 +59,13 @@ def test_app_jwt_has_expected_payloads(rsa_keys):
     token = create_app_jwt("client-id", private_pem, now=1_000_000)
 
     payload = jwt.decode(
-        token, 
+        token,
         public_pem,
         algorithms=["RS256"],
         options={"verify_exp": False, "verify_iat": False},  # fixed fake time
     )
 
-    assert payload == {"iss": "client-id", "iat":999_940, "exp":1_000_540}
+    assert payload == {"iss": "client-id", "iat": 999_940, "exp": 1_000_540}
 
 
 def test_app_jwt_is_currently_valid_by_default(rsa_keys):
@@ -90,9 +94,10 @@ def test_installation_token_is_cached(rsa_keys):
     assert first == second == "ghs_fake"
     assert len(calls) == 1
     assert calls[0].url.path == "/app/installations/42/access_tokens"
-    # Request must be authenticated with a valid app jwt. 
+    # Request must be authenticated with a valid app jwt.
     bearer = calls[0].headers["authorization"].removeprefix("Bearer ")
     assert jwt.decode(bearer, public_pem, algorithms=["RS256"])["iss"] == "client-id"
+
 
 def test_expiring_token_is_refreshed(rsa_keys):
     private_pem, _ = rsa_keys
@@ -108,6 +113,7 @@ def test_expiring_token_is_refreshed(rsa_keys):
 
     assert len(calls) == 2
 
+
 def test_tokens_are_cached_per_installation(rsa_keys):
     private_pem, _ = rsa_keys
     calls = []
@@ -122,7 +128,8 @@ def test_tokens_are_cached_per_installation(rsa_keys):
 
     assert len(calls) == 2
 
-# Pagination 
+
+# Pagination
 def test_list_open_pulls_follows_pagination(rsa_keys):
     private_pem, _ = rsa_keys
 
@@ -132,19 +139,19 @@ def test_list_open_pulls_follows_pagination(rsa_keys):
         if request.url.params.get("page") == "2":
             return httpx.Response(200, json=[{"number": 3}])
         next_link = (
-            '<https://api.github.com/repos/o/r/pulls?per_page=100&state=open&page=2>; rel="next"'
-        )
-        
-        return httpx.Response(
-            200, 
-            json=[{"number": 1}, {"number": 2}],
-            headers={"Link": next_link}
+            "<https://api.github.com/repos/o/r/pulls?per_page=100&state=open&page=2>; "
+            'rel="next"'
         )
 
-    client = build_client(handler, private_pem)      
+        return httpx.Response(
+            200, json=[{"number": 1}, {"number": 2}], headers={"Link": next_link}
+        )
+
+    client = build_client(handler, private_pem)
     pulls = client.list_open_pulls(42, "o/r")
 
     assert [p["number"] for p in pulls] == [1, 2, 3]
+
 
 def test_list_installation_repos_unwraps_items_key(rsa_keys):
     private_pem, _ = rsa_keys
@@ -170,7 +177,6 @@ def test_list_installation_repos_unwraps_items_key(rsa_keys):
         (429, {}, GitHubRateLimitError),
     ],
 )
-
 def test_github_errors_are_translated(rsa_keys, status, headers, expected):
     private_pem, _ = rsa_keys
 
