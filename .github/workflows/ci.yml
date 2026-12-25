@@ -38,6 +38,12 @@ jobs:
       GITHUB_CLIENT_SECRET: "ci-client-secret"
       GITHUB_WEBHOOK_SECRET: "ci-webhook-secret"
       GITHUB_PRIVATE_KEY_PATH: "/tmp/ci-test-key.pem"
+      SECRET_KEY: "ci-secret-key"                    
+      BASE_URL: "http://localhost:8000"       
+      FRONTEND_URL: "http://localhost:3000"   
+      COOKIE_SECURE: "False"                    
+      SESSION_MAX_AGE_SECONDS: "604800"
+
 
     steps:
       - uses: actions/checkout@v4
