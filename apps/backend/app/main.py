@@ -12,10 +12,14 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.api.routes import auth, users
 from app.db import get_db
 
 logger = logging.getLogger(__name__)
 app = FastAPI(title="PatchPilot")
+
+app.include_router(auth.router)
+app.include_router(users.router)
 
 
 @app.get("/")

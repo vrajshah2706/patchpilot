@@ -39,13 +39,13 @@ class Settings(BaseSettings):
 
     debug: bool = False  # for SQLAlchemy echo logging and other debug settings
 
-    # Github authorisation 
-    secret_key: SecretStr                          # signs session cookies
-    base_url: str = "http://localhost:8000"        # used to build the callback URL
-    frontend_url: str = "http://localhost:3000"    # where to send the user after login
-    cookie_secure: bool = False                    # True in production (HTTPS only)
-    session_max_age_seconds: int = 60 * 60 * 24 * 7 # One week 
-    
+    # Github authorisation
+    secret_key: SecretStr  # signs session cookies
+    base_url: str = "http://localhost:8000"  # used to build the callback URL
+    frontend_url: str = "http://localhost:3000"  # where to send the user after login
+    cookie_secure: bool = False  # True in production (HTTPS only)
+    session_max_age_seconds: int = 60 * 60 * 24 * 7  # One week
+
     # database_url property to construct the database connection URL
     @property
     def database_url(self) -> str:
