@@ -6,9 +6,9 @@ to use (a link table).
 
 import uuid
 
-from sqlalchemy import ForeignKey
+from sqlalchemy import BigInteger, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy import BigInteger
+
 from app.models.base import Base, CreatedAtMixin
 
 

@@ -17,7 +17,8 @@ from app.models.pull_request import PullRequest
 from app.models.repository import Repository
 from app.models.review import Review
 from app.models.user import User
-from app.models.user_installation import user_installation
+from app.models.user_installation import UserInstallation
+
 __all__ = [
     "AnalysisJob",
     "Base",
@@ -31,5 +32,5 @@ __all__ = [
     "Review",
     "ReviewStatus",
     "User",
-    "user_installtion",
+    "UserInstallation",
 ]

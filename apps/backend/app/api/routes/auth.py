@@ -15,8 +15,10 @@ from app.services.auth_service import (
     build_authorize_url,
     exchange_code,
     fetch_github_user,
+    fetch_user_installations,
 )
 from app.services.github_service import GitHubAuthError, GitHubError
+from app.services.installation_service import sync_user_installations
 from app.services.user_service import upsert_user
 
 logger = logging.getLogger(__name__)
@@ -27,6 +29,7 @@ SESSION_COOKIE = "session"
 STATE_MAX_AGE_SECONDS = 600
 
 
+# Orchestrator for GitHub login
 @router.get("/github")
 def github_login() -> RedirectResponse:
     settings = get_settings()
@@ -54,6 +57,7 @@ def github_callback(
     code: str | None = None,
     state: str | None = None,
     error: str | None = None,
+    setup_action: str | None = None,  # present when GitHub redirects after an install
     oauth_state: Annotated[str | None, Cookie()] = None,
 ) -> RedirectResponse:
     settings = get_settings()
@@ -64,9 +68,13 @@ def github_callback(
             status_code=status.HTTP_302_FOUND,
         )
 
-    if (
-        not code
-        or not state
+    if not code:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Missing authorization code")
+
+    is_install_redirect = setup_action is not None
+    # Prevents malicious craft link with own code.
+    if not is_install_redirect and (
+        not state
         or not oauth_state
         or not secrets.compare_digest(state.encode(), oauth_state.encode())
     ):
@@ -75,6 +83,7 @@ def github_callback(
     try:
         github_token = exchange_code(http, code)
         github_user = fetch_github_user(http, github_token)
+        installations = fetch_user_installations(http, github_token)
     except GitHubAuthError:
         raise HTTPException(
             status.HTTP_401_UNAUTHORIZED, "GitHub login failed"
@@ -92,6 +101,8 @@ def github_callback(
         username=github_user["login"],
         email=github_user.get("email"),
     )
+
+    sync_user_installations(db, user.id, installations)
 
     response = RedirectResponse(
         settings.frontend_url, status_code=status.HTTP_302_FOUND
