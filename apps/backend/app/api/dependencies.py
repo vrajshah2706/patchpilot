@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.security import decode_session_token
 from app.db import get_db
 from app.models import User
+from app.services.github_service import GitHubClient, get_github_client
 
 
 def get_http_client() -> Iterator[httpx.Client]:
@@ -31,6 +32,11 @@ def get_current_user(
     if user is None:  # valid token, but the account was deleted
         raise unauthorized
     return user
+
+
+def get_github() -> GitHubClient:
+    """Tests override this with a fake, so route tests never need HTTP mocks."""
+    return get_github_client()
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
