@@ -11,7 +11,7 @@ from app.config import get_settings
 from app.core.security import create_session_token
 from app.db import get_db
 from app.main import app
-from app.models import User
+from app.models import User, UserInstallation
 
 
 def github_ok(request: httpx.Request) -> httpx.Response:
@@ -19,6 +19,14 @@ def github_ok(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"access_token": "gho_fake"})
     if request.url.path == "/user":
         return httpx.Response(200, json={"id": 555, "login": "octocat", "email": None})
+    if request.url.path == "/user/installations":
+        return httpx.Response(
+            200,
+            json={
+                "total_count": 1,
+                "installations": [{"id": 777, "account": {"login": "octocat"}}],
+            },
+        )
     return httpx.Response(404)
 
 
@@ -160,3 +168,33 @@ def test_logout_clears_session(client):
 
     assert client.post("/auth/logout").status_code == 204
     assert client.get("/api/me").status_code == 401
+
+
+def test_callback_saves_installations_from_github(client, db_session):
+    complete_login(client)
+
+    ids = db_session.scalars(select(UserInstallation.installation_id)).all()
+    assert ids == [777]
+
+
+def test_install_redirect_works_without_state_n_ignores_url_installation_id(
+    client, db_session
+):
+    response = client.get(
+        "/auth/github/callback",
+        params={"code": "abc", "setup_action": "install", "installation_id": "999"},
+        follow_redirects=False,
+    )
+
+    assert response.status_code == 302
+    ids = db_session.scalars(select(UserInstallation.installation_id)).all()
+    assert ids == [777]  # only what GitHub returned for this user; 999 was ignored
+
+
+def test_install_redirect_still_requires_a_code(client):
+    response = client.get(
+        "/auth/github/callback",
+        params={"setup_action": "install"},
+        follow_redirects=False,
+    )
+    assert response.status_code == 400

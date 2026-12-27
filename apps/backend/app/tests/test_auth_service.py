@@ -7,6 +7,7 @@ from app.services.auth_service import (
     build_authorize_url,
     exchange_code,
     fetch_github_user,
+    fetch_user_installations,
 )
 from app.services.github_service import GitHubAuthError, GitHubError
 
@@ -53,3 +54,35 @@ def test_fetch_user_unauthorized_raises():
 def test_fetch_user_returns_profile():
     http = make_http(lambda r: httpx.Response(200, json={"id": 1, "login": "octocat"}))
     assert fetch_github_user(http, "tok")["login"] == "octocat"
+
+
+def test_fetch_installations_follows_pagination():
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.params.get("page") == "2":
+            return httpx.Response(
+                200, json={"total_count": 2, "installations": [{"id": 2}]}
+            )
+        link = (
+            "<https://api.github.com/user/installations?per_page=100&page=2>; "
+            'rel="next"'
+        )
+        return httpx.Response(
+            200,
+            json={"total_count": 2, "installations": [{"id": 1}]},
+            headers={"Link": link},
+        )
+
+    result = fetch_user_installations(make_http(handler), "tok")
+    assert [i["id"] for i in result] == [1, 2]
+
+
+def test_fetch_installations_unauthorized_raises():
+    with pytest.raises(GitHubAuthError):
+        fetch_user_installations(make_http(lambda r: httpx.Response(401)), "bad")
+
+
+def test_fetch_installations_unexpected_shape_raises():
+    with pytest.raises(GitHubError):
+        fetch_user_installations(
+            make_http(lambda r: httpx.Response(200, json={"id": 1})), "tok"
+        )
