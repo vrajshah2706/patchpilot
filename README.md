@@ -85,7 +85,7 @@ docs/             Architecture and API docs
 - [x] Project setup, Docker, config
 - [x] Database schema and migrations
 - [x] Health endpoint, model and transition tests, CI
-- [ ] GitHub App auth and repository connection
+- [x] GitHub App auth and repository connection
 - [ ] PR analysis pipeline (diff parser, Semgrep, context builder, LLM, validator)
 - [ ] Background jobs (Celery) and webhooks
 - [ ] Benchmark: static vs LLM vs hybrid
