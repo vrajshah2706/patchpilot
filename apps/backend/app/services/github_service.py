@@ -209,6 +209,15 @@ class GitHubClient:
             params={"state": "open"},
         )
 
+    def list_pull_files(
+        self, installation_id: int, full_name: str, number: int
+    ) -> list[dict[str, Any]]:
+        """Files changed in a PR.Items may lack `patch` (binary or very large diffs)."""
+        token = self.get_installation_token(installation_id)
+        return self._get_paginated(
+            f"/repos/{full_name}/pulls/{number}/files", token=token
+        )
+
 
 @lru_cache
 def get_github_client() -> GitHubClient:
