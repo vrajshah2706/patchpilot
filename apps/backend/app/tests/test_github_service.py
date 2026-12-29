@@ -166,6 +166,31 @@ def test_list_installation_repos_unwraps_items_key(rsa_keys):
     assert client.list_installation_repos(42) == [{"id": 7}]
 
 
+def test_list_pull_files_keeps_files_without_patch(rsa_keys):
+    private_pem, _ = rsa_keys
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "POST":
+            return token_response()
+        assert request.url.path == "/repos/o/r/pulls/5/files"
+        return httpx.Response(
+            200,
+            json=[
+                {
+                    "filename": "a.py",
+                    "status": "modified",
+                    "patch": "@@ -1 +1 @@\n-a\n+b",
+                },
+                {"filename": "logo.png", "status": "added"},  # binary: no "patch" key
+            ],
+        )
+
+    files = build_client(handler, private_pem).list_pull_files(42, "o/r", 5)
+
+    assert [f["filename"] for f in files] == ["a.py", "logo.png"]
+    assert "patch" not in files[1]
+
+
 # error mapping
 @pytest.mark.parametrize(
     ("status", "headers", "expected"),
