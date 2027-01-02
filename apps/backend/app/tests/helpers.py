@@ -4,6 +4,7 @@ Defines Helper functions so each test doesnt't repeat
 
 from sqlalchemy.orm import Session
 
+from app.analysis.diff_parser import ChangedFile
 from app.models import Finding, PullRequest, Repository, Review, User
 from app.models.enums import FindingCategory, FindingSeverity, FindingSource
 
@@ -62,3 +63,21 @@ def make_finding(db: Session, review: Review, confidence: float = 0.8) -> Findin
     db.add(finding)
     db.flush()
     return finding
+
+
+def make_file(
+    path: str = "app/service.py",
+    status: str = "modified",
+    additions: int = 3,
+    deletions: int = 1,
+    has_patch: bool = True,
+) -> ChangedFile:
+    return ChangedFile(
+        path=path,
+        status=status,
+        previous_path=None,
+        additions=additions,
+        deletions=deletions,
+        has_patch=has_patch,
+        hunks=(),
+    )
