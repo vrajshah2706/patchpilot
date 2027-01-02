@@ -3,6 +3,7 @@ GitHub App client:
 App JWT -> Installation token -> REST API calls.
 """
 
+import base64
 import logging
 import threading
 import time
@@ -10,6 +11,7 @@ from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 import httpx
 import jwt
@@ -23,6 +25,8 @@ API_URL = "https://api.github.com"
 API_VERSION = "2022-11-28"
 # Refresh cached tokens 60s early so requests do not use an almost  expired token
 TOKEN_REFRESH_MARGIN_SECONDS = 60
+# A 200KB is the max size that can be retreived from GitHub's API
+MAX_FILE_BYTES = 200_000
 
 
 # Custom exceptions let route handlers and workers map failures to clean responses
@@ -40,6 +44,18 @@ class GitHubNotFoundError(GitHubError):
 
 class GitHubRateLimitError(GitHubError):
     """429 or 403 with zero remaining quota: GitHub rate limit reached."""
+
+
+class GitHubFileError(GitHubError):
+    """The path is not a regular file we can read (directory, submodule, symlink)."""
+
+
+class GitHubFileTooLarge(GitHubFileError):
+    """File exceeds our size limit"""
+
+
+class GitHubFileNotText(GitHubFileError):
+    """File is not valid UTF-8 text"""
 
 
 def load_private_key(path: str | Path) -> bytes:
@@ -80,7 +96,7 @@ class GitHubClient:
         # Guard token cache reads/writes across threads
         self._lock = threading.Lock()
 
-    # low level request handling
+    # low level request handling- dynamically adds method, url, auth headers and params.
     def _request(
         self,
         method: str,
@@ -188,6 +204,52 @@ class GitHubClient:
             )
 
             return data["token"]
+
+    def get_pull(self, installation_id: int, full_name: str, number: int):
+        """Fetch metadata for a single pull request
+        (title, state, head/base SHAs, etc.)."""
+        token = self.get_installation_token(installation_id)
+        return self._request(
+            "GET", f"/repos/{full_name}/pulls/{number}", token=token
+        ).json()
+
+    def get_file_content(
+        self,
+        installation_id: int,
+        full_name: str,
+        path: str,
+        ref: str,
+        *,
+        max_bytes: int = MAX_FILE_BYTES,
+    ) -> str:
+        """Fetch and decode one file's UTF-8 text at a specific ref
+        (branch, tag, or commit SHA)."""
+        token = self.get_installation_token(installation_id)
+        response = self._request(
+            "GET",
+            f"/repos/{full_name}/contents/{quote(path, safe='/')}",
+            token=token,
+            params={"ref": ref},
+        )
+
+        data = response.json()
+
+        # Reject non-regular files (directories return a list,
+        #  symlinks/submodules have other types)
+        if not isinstance(data, dict) or data.get("type") != "file":
+            raise GitHubFileError(f"{path} is not a regular file")
+        if data.get("size", 0) > max_bytes:
+            raise GitHubFileTooLarge(f"{path} is larger than {max_bytes} bytes")
+        if data.get("encoding") != "base64":
+            raise GitHubFileError(
+                f"{path} has unexpected encoding {data.get('encoding')!r}"
+            )
+
+        try:
+            # b64decode ignores the newlines GitHub puts inside the content
+            return base64.b64decode(data["content"]).decode("utf-8")
+        except ValueError as exc:
+            raise GitHubFileNotText(f"{path} is not valid UTF-8 text") from exc
 
     def list_installation_repos(self, installation_id: int) -> list[dict[str, Any]]:
         """List repositories accessible to a given GitHub App installation."""
