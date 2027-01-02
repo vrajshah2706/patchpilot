@@ -15,7 +15,7 @@ from app.services.github_service import get_github_client
 
 
 def main() -> None:
-    if len(sys.argv) != 5:
+    if len(sys.argv) != 4:
         sys.exit(
             "usage: python -m scripts.try_fetch "
             "<installation_id> <owner/repo> <pr_number>"
