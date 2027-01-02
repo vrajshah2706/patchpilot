@@ -1,3 +1,4 @@
+import base64
 import time
 from datetime import UTC, datetime, timedelta
 
@@ -11,6 +12,9 @@ from app.services.github_service import (
     API_URL,
     GitHubAuthError,
     GitHubClient,
+    GitHubFileError,
+    GitHubFileNotText,
+    GitHubFileTooLarge,
     GitHubNotFoundError,
     GitHubRateLimitError,
     create_app_jwt,
@@ -214,3 +218,87 @@ def test_github_errors_are_translated(rsa_keys, status, headers, expected):
 
     with pytest.raises(expected):
         client.list_open_pulls(42, "o/r")
+
+
+# pr fetch
+def file_response(text: str | bytes, **overrides) -> httpx.Response:
+    raw = text.encode() if isinstance(text, str) else text
+    body = {
+        "type": "file",
+        "encoding": "base64",
+        "size": len(raw),
+        # encodebytes inserts newlines like GitHub does
+        "content": base64.encodebytes(raw).decode(),
+    }
+    return httpx.Response(200, json=body | overrides)
+
+
+def contents_client(rsa_keys, respond):
+    private_pem, _ = rsa_keys
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "POST":
+            return token_response()
+        return respond(request)
+
+    return build_client(handler, private_pem)
+
+
+def test_get_file_content_decodes_and_uses_ref(rsa_keys):
+    seen = []
+
+    def respond(request):
+        seen.append(request)
+        return file_response("x = 1\nprint(x)\n")
+
+    client = contents_client(rsa_keys, respond)
+
+    text = client.get_file_content(42, "o/r", "app/my file.py", "abc123")
+
+    assert text == "x = 1\nprint(x)\n"
+    assert seen[0].url.params["ref"] == "abc123"
+    assert "my%20file.py" in str(seen[0].url)  # path was URL-encoded
+
+
+def test_directory_is_rejected(rsa_keys):
+    client = contents_client(
+        rsa_keys, lambda r: httpx.Response(200, json=[{"name": "a.py"}])
+    )
+    with pytest.raises(GitHubFileError):
+        client.get_file_content(42, "o/r", "app", "abc")
+
+
+def test_submodule_is_rejected(rsa_keys):
+    client = contents_client(
+        rsa_keys, lambda r: httpx.Response(200, json={"type": "submodule"})
+    )
+    with pytest.raises(GitHubFileError):
+        client.get_file_content(42, "o/r", "lib", "abc")
+
+
+def test_oversized_file_is_rejected(rsa_keys):
+    client = contents_client(rsa_keys, lambda r: file_response("x", size=10_000_000))
+    with pytest.raises(GitHubFileTooLarge):
+        client.get_file_content(42, "o/r", "big.py", "abc")
+
+
+def test_non_utf8_bytes_are_rejected(rsa_keys):
+    client = contents_client(rsa_keys, lambda r: file_response(b"\xff\xfe\x00binary"))
+    with pytest.raises(GitHubFileNotText):
+        client.get_file_content(42, "o/r", "blob.py", "abc")
+
+
+def test_missing_file_raises_not_found(rsa_keys):
+    client = contents_client(
+        rsa_keys, lambda r: httpx.Response(404, json={"message": "x"})
+    )
+    with pytest.raises(GitHubNotFoundError):
+        client.get_file_content(42, "o/r", "gone.py", "abc")
+
+
+def test_get_pull_returns_head_sha(rsa_keys):
+    client = contents_client(
+        rsa_keys,
+        lambda r: httpx.Response(200, json={"number": 5, "head": {"sha": "h"}}),
+    )
+    assert client.get_pull(42, "o/r", 5)["head"]["sha"] == "h"
