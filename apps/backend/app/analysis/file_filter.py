@@ -37,6 +37,10 @@ class SkipReason(StrEnum):
     TOO_LARGE = "too_large"
     OVER_FILE_LIMIT = "over_file_limit"
     PARSE_ERROR = "parse_error"  # recorded by the orchestrator when parse_patch raises
+    CONTENT_TOO_LARGE = "content_too_large"
+    NOT_TEXT = "not_text"
+    FETCH_FAILED = "fetch_failed"
+    SOURCE_MISMATCH = "source_mismatch"
 
 
 @dataclass(frozen=True, slots=True)
